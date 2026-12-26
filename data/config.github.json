@@ -8,26 +8,25 @@
     "max_tokens": 8192,
     "throttle_sec": 1,
     "languages": [
-      "zh",
-      "en"
+      "zh"
     ],
-    "analysis_concurrency": 3,
-    "enrichment_concurrency": 3
+    "analysis_concurrency": 4,
+    "enrichment_concurrency": 4
   },
   "processing": {
     "profiles_dir": "profiles",
-    "default_profile": "tech-news",
+    "default_profile": "jerry-ai",
     "profile_settings": {
-      "tech-news": {
-        "threshold": 7.0,
+      "jerry-ai": {
+        "threshold": 6.2,
         "topic_dedup": true
       },
-      "tech-blog": {
-        "threshold": 4.0,
-        "topic_dedup": false
-      },
       "finance-news": {
-        "threshold": 7.0,
+        "threshold": 6.5,
+        "topic_dedup": true
+      },
+      "health-life": {
+        "threshold": 6.0,
         "topic_dedup": true
       }
     }
@@ -38,35 +37,35 @@
         "type": "user_events",
         "username": "karpathy",
         "enabled": true,
-        "profile": "tech-news"
+        "profile": "jerry-ai"
       },
       {
         "type": "repo_releases",
-        "owner": "vllm-project",
-        "repo": "vllm",
+        "owner": "ggml-org",
+        "repo": "llama.cpp",
         "enabled": true,
-        "profile": "tech-news"
+        "profile": "jerry-ai"
       },
       {
         "type": "repo_releases",
-        "owner": "sgl-project",
-        "repo": "sglang",
+        "owner": "Comfy-Org",
+        "repo": "ComfyUI",
         "enabled": true,
-        "profile": "tech-news"
+        "profile": "jerry-ai"
       },
       {
         "type": "repo_releases",
-        "owner": "triton-lang",
-        "repo": "triton",
+        "owner": "ollama",
+        "repo": "ollama",
         "enabled": true,
-        "profile": "tech-news"
+        "profile": "jerry-ai"
       }
     ],
     "hackernews": {
       "enabled": true,
-      "fetch_top_stories": 30,
-      "min_score": 150,
-      "profile": "tech-news"
+      "fetch_top_stories": 50,
+      "min_score": 90,
+      "profile": "jerry-ai"
     },
     "rss": [
       {
@@ -74,23 +73,28 @@
         "url": "https://simonwillison.net/atom/everything/",
         "enabled": true,
         "category": "ai-tools",
-        "profile": "tech-news"
+        "profile": "jerry-ai"
       },
       {
-        "name": "vLLM Blog",
-        "url": "https://vllm.ai/blog/rss.xml",
+        "name": "GitHub Trending - Daily",
+        "url": "https://mshibanami.github.io/GitHubTrendingRSS/daily/all.xml",
         "enabled": true,
-        "category": "llm-inference",
-        "profile": "tech-blog",
-        "content_extractor": "trafilatura"
+        "category": "github-trending",
+        "profile": "jerry-ai"
       },
       {
-        "name": "Sean Goedecke",
-        "url": "https://www.seangoedecke.com/rss.xml",
+        "name": "HuggingFace Blog",
+        "url": "https://huggingface.co/blog/feed.xml",
         "enabled": true,
-        "category": "software-engineering",
-        "profile": "tech-blog",
-        "content_extractor": "trafilatura"
+        "category": "local-llm",
+        "profile": "jerry-ai"
+      },
+      {
+        "name": "The Decoder",
+        "url": "https://the-decoder.com/feed/",
+        "enabled": true,
+        "category": "ai-news",
+        "profile": "jerry-ai"
       },
       {
         "name": "CNBC Finance",
@@ -101,25 +105,62 @@
         "content_extractor": "trafilatura"
       },
       {
-        "name": "GitHub Trending - Daily",
-        "url": "https://mshibanami.github.io/GitHubTrendingRSS/daily/all.xml",
+        "name": "CNBC Investing",
+        "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=15839069",
         "enabled": true,
-        "category": "github-trending",
-        "profile": "tech-news"
+        "category": "finance",
+        "profile": "finance-news",
+        "content_extractor": "trafilatura"
       },
       {
-        "name": "Semianalysis",
-        "url": "https://newsletter.semianalysis.com/feed",
+        "name": "CNBC Personal Finance",
+        "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=21324812",
         "enabled": true,
-        "category": "semiconductors",
-        "profile": "tech-news"
+        "category": "personal-finance",
+        "profile": "finance-news",
+        "content_extractor": "trafilatura"
       },
       {
-        "name": "LWN.net",
-        "url": "https://lwn.net/headlines/full_text?key=${LWN_KEY}",
-        "enabled": false,
-        "category": "linux-kernel",
-        "profile": "tech-news"
+        "name": "MarketWatch Top Stories",
+        "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
+        "enabled": true,
+        "category": "macro-markets",
+        "profile": "finance-news"
+      },
+      {
+        "name": "Medical Xpress",
+        "url": "https://medicalxpress.com/rss-feed/",
+        "enabled": true,
+        "category": "health-research",
+        "profile": "health-life"
+      },
+      {
+        "name": "BBC Health",
+        "url": "https://feeds.bbci.co.uk/news/health/rss.xml",
+        "enabled": true,
+        "category": "health-news",
+        "profile": "health-life"
+      },
+      {
+        "name": "ScienceDaily Nutrition",
+        "url": "https://www.sciencedaily.com/rss/health_medicine/nutrition.xml",
+        "enabled": true,
+        "category": "nutrition",
+        "profile": "health-life"
+      },
+      {
+        "name": "ScienceDaily Fitness",
+        "url": "https://www.sciencedaily.com/rss/health_medicine/fitness.xml",
+        "enabled": true,
+        "category": "fitness",
+        "profile": "health-life"
+      },
+      {
+        "name": "NPR Health",
+        "url": "https://feeds.npr.org/1128/rss.xml",
+        "enabled": true,
+        "category": "health-news",
+        "profile": "health-life"
       }
     ],
     "reddit": {
@@ -137,15 +178,38 @@
     "time_window_hours": 24
   },
   "digest": {
-    "max_items": null,
+    "max_items": 10,
+    "group_by": "profile",
     "profile_order": [
-      "tech-news",
-      "tech-blog",
-      "finance-news"
+      "jerry-ai",
+      "finance-news",
+      "health-life"
     ],
-    "category_groups": {},
+    "category_groups": {
+      "ai": {
+        "name": "AI 与开源工具",
+        "limit": 5,
+        "categories": [
+          "jerry-ai"
+        ]
+      },
+      "finance": {
+        "name": "理财与财经",
+        "limit": 3,
+        "categories": [
+          "finance-news"
+        ]
+      },
+      "health": {
+        "name": "生活健康",
+        "limit": 3,
+        "categories": [
+          "health-life"
+        ]
+      }
+    },
     "default_group": "other",
-    "default_group_limit": null
+    "default_group_limit": 2
   },
   "webhook": {
     "enabled": false,
