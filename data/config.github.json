@@ -18,15 +18,15 @@
     "default_profile": "jerry-ai",
     "profile_settings": {
       "jerry-ai": {
-        "threshold": 6.2,
+        "threshold": 5.5,
         "topic_dedup": true
       },
       "finance-news": {
-        "threshold": 6.5,
+        "threshold": 5.0,
         "topic_dedup": true
       },
       "health-life": {
-        "threshold": 6.0,
+        "threshold": 5.0,
         "topic_dedup": true
       }
     }
