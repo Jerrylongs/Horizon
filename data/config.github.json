@@ -97,35 +97,60 @@
         "profile": "jerry-ai"
       },
       {
-        "name": "CNBC Finance",
-        "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664",
+        "name": "RTHK 财经",
+        "url": "https://rthk.hk/rthk/news/rss/c_expressnews_cfinance.xml",
         "enabled": true,
-        "category": "finance",
-        "profile": "finance-news",
-        "content_extractor": "trafilatura"
-      },
-      {
-        "name": "CNBC Investing",
-        "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=15839069",
-        "enabled": true,
-        "category": "finance",
-        "profile": "finance-news",
-        "content_extractor": "trafilatura"
-      },
-      {
-        "name": "CNBC Personal Finance",
-        "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=21324812",
-        "enabled": true,
-        "category": "personal-finance",
-        "profile": "finance-news",
-        "content_extractor": "trafilatura"
-      },
-      {
-        "name": "MarketWatch Top Stories",
-        "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
-        "enabled": true,
-        "category": "macro-markets",
+        "category": "cn-finance",
         "profile": "finance-news"
+      },
+      {
+        "name": "中新网财经",
+        "url": "https://www.chinanews.com.cn/rss/finance.xml",
+        "enabled": true,
+        "category": "cn-macro",
+        "profile": "finance-news"
+      },
+      {
+        "name": "FT中文网",
+        "url": "https://www.ftchinese.com/rss/feed",
+        "enabled": true,
+        "category": "cn-economy",
+        "profile": "finance-news"
+      },
+      {
+        "name": "SCMP China Economy",
+        "url": "https://www.scmp.com/rss/318421/feed",
+        "enabled": true,
+        "category": "cn-macro",
+        "profile": "finance-news"
+      },
+      {
+        "name": "SCMP Business",
+        "url": "https://www.scmp.com/rss/92/feed",
+        "enabled": true,
+        "category": "cn-markets",
+        "profile": "finance-news"
+      },
+      {
+        "name": "中新网健康",
+        "url": "https://www.chinanews.com.cn/rss/health.xml",
+        "enabled": true,
+        "category": "cn-health",
+        "profile": "health-life"
+      },
+      {
+        "name": "中新网生活",
+        "url": "https://www.chinanews.com.cn/rss/life.xml",
+        "enabled": true,
+        "category": "cn-lifestyle",
+        "profile": "health-life"
+      },
+      {
+        "name": "Heho健康",
+        "url": "https://heho.com.tw/feed",
+        "enabled": true,
+        "category": "cn-health-science",
+        "profile": "health-life"
       },
       {
         "name": "Medical Xpress",
@@ -133,36 +158,18 @@
         "enabled": true,
         "category": "health-research",
         "profile": "health-life"
-      },
-      {
-        "name": "BBC Health",
-        "url": "https://feeds.bbci.co.uk/news/health/rss.xml",
-        "enabled": true,
-        "category": "health-news",
-        "profile": "health-life"
-      },
-      {
-        "name": "ScienceDaily Nutrition",
-        "url": "https://www.sciencedaily.com/rss/health_medicine/nutrition.xml",
-        "enabled": true,
-        "category": "nutrition",
-        "profile": "health-life"
-      },
-      {
-        "name": "ScienceDaily Fitness",
-        "url": "https://www.sciencedaily.com/rss/health_medicine/fitness.xml",
-        "enabled": true,
-        "category": "fitness",
-        "profile": "health-life"
-      },
-      {
-        "name": "NPR Health",
-        "url": "https://feeds.npr.org/1128/rss.xml",
-        "enabled": true,
-        "category": "health-news",
-        "profile": "health-life"
       }
     ],
+    "google_news": {
+      "enabled": true,
+      "query": "(intitle:国家卫健委 OR intitle:国家医保局 OR intitle:中疾控 OR intitle:健康提示 OR intitle:食品安全)",
+      "language": "zh-CN",
+      "country": "CN",
+      "ceid": "CN:zh-Hans",
+      "max_results": 12,
+      "category": "cn-public-health",
+      "profile": "health-life"
+    },
     "reddit": {
       "enabled": false,
       "subreddits": [],
