@@ -6,233 +6,245 @@ lang: zh
 ---
 
 {% raw %}
-> 从 87 条内容中筛选出 10 条重要资讯。
+> 从 178 条内容中筛选出 10 条重要资讯。
 
 ---
 
 **AI 与开源工具**
-1. [llama.cpp b13844：Granite Docling V2 2B 核心多模态支持（coarse-only）](#item-jerry-ai-1) ⭐️ 7.0/10
-2. [llama.cpp b13841：HY4 Flash 原生与批处理 DFly2 推测解码](#item-jerry-ai-2) ⭐️ 7.0/10
-3. [llama.cpp b13842 优化 Speculative Decoding 的 Yield-Worker 调度](#item-jerry-ai-3) ⭐️ 6.0/10
-4. [llama.cpp b13836：CUDA 融合测试与 CI 加固](#item-jerry-ai-4) ⭐️ 6.0/10
-5. [llama.cpp b13815 为 Intel Xe2 Vulkan K-quant MMVQ 启用双行路径](#item-jerry-ai-5) ⭐️ 6.0/10
+1. [llama.cpp b13841：HY4 Flash 原生 DFly2 推测解码与批量草稿](#item-jerry-ai-1) ⭐️ 8.0/10
+2. [llama.cpp b13844：Granite Docling V2 核心支持落地](#item-jerry-ai-2) ⭐️ 7.0/10
+3. [llama.cpp b13842 优化 speculative decoding 的 yield 调度](#item-jerry-ai-3) ⭐️ 6.0/10
+4. [llama.cpp b13815：Intel Xe2 Mesa 的 K-quant Vulkan 双行处理](#item-jerry-ai-4) ⭐️ 6.0/10
 
 **理财与财经**
-1. [美联储纪要指向进一步加息](#item-finance-news-1) ⭐️ 9.0/10
-2. [预测市场对美联储 2027 年加息路径分歧明显](#item-finance-news-2) ⭐️ 7.0/10
-3. [2027 年价值股相对成长股的轮动仍待确认](#item-finance-news-3) ⭐️ 7.0/10
+1. [12 月官方制造业 PMI 微升至 49.5](#item-finance-news-1) ⭐️ 8.0/10
+2. [人民银行开展 9935 亿元隔夜逆回购，单日净投放 7820 亿元](#item-finance-news-2) ⭐️ 8.0/10
+3. [美联储会议纪要：几乎所有官员支持加息，通胀上行风险仍高](#item-finance-news-3) ⭐️ 8.0/10
 
 **生活健康**
-1. [结肠镜质量与结直肠癌风险：十年回顾性队列结果](#item-health-life-1) ⭐️ 6.0/10
-2. [高强度间歇训练或可改善年轻人情绪与抑郁症状](#item-health-life-2) ⭐️ 5.0/10
+1. [国家卫健委：常住人口 6 万人以上的县均能提供血透服务](#item-health-life-1) ⭐️ 7.0/10
+2. [全国超 620 万名适龄女孩已接种 HPV 疫苗](#item-health-life-2) ⭐️ 7.0/10
+3. [没睡够可能影响胰岛素敏感性：4 个方法减轻代谢负担](#item-health-life-3) ⭐️ 7.0/10
 
 ---
 
 ## AI 与开源工具
 
 <a id="item-jerry-ai-1"></a>
-### [llama.cpp b13844：Granite Docling V2 2B 核心多模态支持（coarse-only）](https://github.com/ggml-org/llama.cpp/releases/tag/b13844) ⭐️ 7.0/10
+### [llama.cpp b13841：HY4 Flash 原生 DFly2 推测解码与批量草稿](https://github.com/ggml-org/llama.cpp/releases/tag/b13841) ⭐️ 8.0/10
 
-llama.cpp b13844 随 release 合入 Granite Docling V2 的 mtmd 核心支持（第 1 部分），实现图像预处理、切片、视觉 token 排序、vision graph、deepstack 集成及回归测试。转换器加入 density router 过滤、coarse/fine projection 与 deepstack merger 映射、connector norm 的 embedding scale 折叠，并在权重存在时保留 MTP、router 和 fine tensors，但不启用 MTP 执行。最终运行路径仍为 coarse-only：500M checkpoint 每 tile 使用 64 tokens，2B 保留 2×2 shuffle，serialization 保持 v5、实验性 v6 artifacts 仍被拒绝；开发过程中加入的 --fine-route / LLAMA\_ARG\_FINE\_ROUTE 最终已被移除，因此当前并非可配置的 fine routing。同一 release 还包含 ggml HRX matmul 与 Metal fusion CI 修复。
+llama.cpp b13841 实际合入了面向 HY4 Flash 的原生 DFly2 speculative decoding：使用目标的 normalized state 与 sparse MLA rows 每块起草五个 token，并将临时块放在 target cache 之外，由现有 verifier 负责回滚。版本支持跨 slots 批量执行 HY4 Flash DFly2 草稿，同时解除 DFly2 与 AngelSlim layout 的耦合；draft 文件不再包含 context 或 KV cache headers，目标 K rows 和 rotation settings 改由 \`llama\_dfly\_inputs\` 传入。该版本还加入 HY4.1 Flash 的 DFly2.1 草稿路径：修正 logits 而非 hidden state，在前三个位置加入目标 hidden state，并从 anchor position 给出首个 proposal；\`convert\_hf\_to\_gguf.py\` 新增 \`--dfly\`，可导出 HY4 Flash 与 HY4.1 Flash 的 draft，gguf-py 同步整理了 DFly metadata/writer，并加入配对架构测试。
 
-github · github-actions\[bot\] · 12月31日 00:04
+github · github-actions\[bot\] · 12月30日 19:45
 
-**「前置背景」** Granite Docling V2 包含 500M 与 2B 两档文档视觉语言模型；本次不是模型权重发布，而是 llama.cpp 运行时与模型转换链的支持。改动以“part 1”方式接入 mtmd，先完成文档视觉处理与 coarse connector 路径，density router 尚无运行时实现，MTP 也不执行。
+**「前置背景」** 本次改动接入的是 llama.cpp 已有的 speculative decoding、verifier 回滚和多 slot 管线，重点不是发布新的模型权重，而是补齐 HY4 Flash 的原生草稿实现。HY4.1 Flash 走独立的 DFly2.1 草稿逻辑，HY4 Flash 则使用 DFly2；两者都需要配套的 draft 转换与架构测试。
 
-**「本地工作流影响」** 这使 Granite Docling V2 可以进入 llama.cpp/mtmd 的本地文档解析流水线，减少自行实现图像预处理、切片和视觉 token 编排的工作。对 16GB 单卡，官方技术报告将 500M 和 2B 都定位为紧凑型视觉语言模型，但 b13844 没有给出具体量化下的 VRAM、速度或质量实测；第三方页面估算 500M 模型为 INT4 约 1.4GB、FP16 约 3.4GB，这只能作为量级参考，不能直接外推到 2B 或该 release。
+**「本地部署影响」** 对本地推理工作流而言，sidecar draft 与 target context 的解耦、跨 slot 批处理，以及更完整的目标模型一致性检查，降低了将 HY4 Flash/HY4.1 Flash 接入推测解码的集成复杂度；发布页还提供 Linux/Windows 的 CUDA 12/13、Vulkan、Windows ROCm 和 CPU 构建包。发布内容没有给出 HY4 Flash、DFly2 draft 的模型大小、量化、VRAM 占用或 tokens/s 基准，因此目前不能据此确认是否适合 16GB 单卡或承诺加速，仍需按实际 GGUF、上下文长度和并发 slot 实测。
 
-<details><summary>参考链接</summary>
-<ul>
-<li><a href="https://apxml.com/models/granite-docling-v2-500m">Granite Docling v 2 500 M Size, VRAM &amp; Hardware Requirements</a></li>
-<li><a href="https://arxiv.org/pdf/2611.37727">Granite Docling V 2 : Technical Report</a></li>
-
-</ul>
-</details>
-
-**标签**: `#llama.cpp`, `#multimodal-document-AI`, `#Granite-Docling-V2`, `#local-inference`, `#model-conversion`
+**标签**: `#llama.cpp`, `#speculative-decoding`, `#DFly2`, `#HY4 Flash`
 
 ---
 
 <a id="item-jerry-ai-2"></a>
-### [llama.cpp b13841：HY4 Flash 原生与批处理 DFly2 推测解码](https://github.com/ggml-org/llama.cpp/releases/tag/b13841) ⭐️ 7.0/10
+### [llama.cpp b13844：Granite Docling V2 核心支持落地](https://github.com/ggml-org/llama.cpp/releases/tag/b13844) ⭐️ 7.0/10
 
-llama.cpp b13841 已发布原生与跨 slot 批处理的 HY4 Flash DFly2 推测草稿：每个 block 草拟 5 个 token，临时 block 保持在目标 cache 外，由现有 verifier 负责回滚。DFly2 draft context 已从 AngelSlim 布局解耦，改由目标模型 hparams 决定 top-k 与 pool size，并在加载和挂载时校验 sidecar 一致性。该版本还发布 DFly2.1 对 HY4.1 Flash 的支持（改为修正 logits、在前三位置加入目标 hidden state、首提案位于 anchor）、\`convert\_hf\_to\_gguf.py --dfly\` 导出、GGUF metadata writer 和成对架构测试；这些是代码与测试变更，不是性能承诺。
+llama.cpp b13844 为 Granite Docling V2 500M/2B 合入 mtmd 核心支持，覆盖图像预处理、切片、视觉 token 排序、vision graph 和 deepstack 集成。最终运行路径保持 coarse-only：500M 每个 tile 使用 64 个 token（由 256 下调），2B 保留 2×2 shuffle；density router、fine route 和 MTP 执行均未启用。转换器仍会写入 checkpoint 中可用的 fine tensors，并保留 MTP/router tensors，供后续接入使用。同批还修复了 ggml HRX matmul 和 Metal fusion CI 失败，但发布说明没有给出量化格式、峰值显存、速度或端到端质量基准。
 
-github · github-actions\[bot\] · 12月30日 19:45
+github · github-actions\[bot\] · 12月31日 00:04
 
-**「背景」** DFly2 是 HY4 Flash/HY4.1 Flash 的配套 draft 路径，运行推测解码需要目标模型与匹配的 draft GGUF。转换环节现可通过 \`convert\_hf\_to\_gguf.py --dfly\` 从相应 checkpoint 导出草稿权重。
+**「背景」** 此前 llama.cpp issue \#33596 已提出为 Granite Docling V2 2B 增加原生支持，诉求是以轻量、量化方式在本地评估真实文档，包括一份 44 页测试文档。
 
-**「影响」** 对 16GB 单卡构建者，b13841 提供 CUDA 12/13、Vulkan、ROCm 10.0 等二进制，跨 slots 草稿批处理可服务并行 slot 场景；但发布说明没有目标模型、draft、KV cache 与运行时的合计显存或 tok/s，不能据此保证 HY4 Flash 完整装入或获得加速。外部 \`ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF\` 模型卡列出 1.71GB 的 BF16 DFly2.1 draft（仅草稿权重，非 b13841 实测）；另一段非本发布视频在 RTX PRO 6000 Blackwell 上报告 Qwen 3.8 27B 的 DFlash 2 从 68 提至 154 tok/s、配合 n-gram 从 65 提至 305 tok/s，只能作为相邻方案参考，不能外推到 HY4 Flash 或 16GB 消费卡。
+**「实战影响」** 500M 与 2B 两档 compact VLM 为 16GB 单卡上的本地文档解析和视觉自动化提供了现实入口，发布包也包含 CUDA 12/13、Vulkan 等构建；但 b13844 的 llama.cpp 运行时目前固定走 coarse connector，不能把 density router、fine route 或 MTP 当作已启用功能。第三方上手文章声称 500M 在 DocLayNet 上可达 94.9% accuracy、18.5 pages/s，但这不是 b13844 的 llama.cpp 量化端到端基准；实际显存、速度和质量仍需结合量化格式、上下文长度及后端实测。
 
 <details><summary>参考链接</summary>
 <ul>
-<li><a href="https://github.com/ggml-org/llama.cpp/releases">Releases · ggml-org/ llama . cpp · GitHub</a></li>
-<li><a href="https://www.youtube.com/watch?v=RBlRTUwJMI4">Fastest Qwen 3.8 27B in Llama . cpp ? DFlash 2 + n-gram... - YouTube</a></li>
-<li><a href="https://huggingface.co/ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF">ISTA-DASLab/ Hy 4 .1- flash -GSQ-RCO-GGUF · Hugging Face</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp/issues/33596">Feature Request: Add Support for Granite Docling V 2 2B in llama.cpp...</a></li>
+<li><a href="https://arxiv.org/pdf/2611.37727">Granite Docling V 2 : Technical Report</a></li>
+<li><a href="https://dev.to/aairom/hands-on-with-ibm-granite-docling-v2-building-a-local-document-intelligence-studio-5f70">Hands-On with IBM Granite Docling V 2 : Building a Local Document ...</a></li>
 
 </ul>
 </details>
 
-**标签**: `#llama.cpp`, `#speculative decoding`, `#DFly2`, `#HY4 Flash`, `#GGUF`
+**标签**: `#llama.cpp`, `#Granite Docling V2`, `#multimodal-models`, `#local-inference`, `#model-conversion`
 
 ---
 
 <a id="item-jerry-ai-3"></a>
-### [llama.cpp b13842 优化 Speculative Decoding 的 Yield-Worker 调度](https://github.com/ggml-org/llama.cpp/releases/tag/b13842) ⭐️ 6.0/10
+### [llama.cpp b13842 优化 speculative decoding 的 yield 调度](https://github.com/ggml-org/llama.cpp/releases/tag/b13842) ⭐️ 6.0/10
 
-llama.cpp b13842 落地了 server 的 yield-worker 调度优化：Speculative Decoding 的一轮 yield 不再反复唤醒 worker，worker 会跨 yield 保持循环，并仅在 yield 活跃且有任务排队时通过条件变量等待。Yield 结束时只等待当前运行的任务，剩余排队任务交由下一次 yield 或主循环处理；同时新增 test-server-component 测试，覆盖 yield 内执行、yield 间投递、拒绝任务顺序、yield 结束、异常与终止。该版本没有公布吞吐、延迟或显存基准，因此目前只能确认调度与测试代码已发布，不能将其等同于已量化的性能提升。
+llama.cpp b13842 已发布一项 server 调度改动：speculative decoding 一轮中的三次 yield 不再无条件唤醒 worker；worker 会跨 yield 保持循环，在自身 condition variable 上等待，直到 yield 生效且有任务入队，yield 结束只等待当前正在运行的任务。该版本还加入 test-server-component 的 yield\_to\_queue 测试，覆盖 yield 中执行任务、yield 间投递任务、declined task 顺序、yield 结束、异常和终止路径。发布页附有 CPU、Vulkan、CUDA、SYCL、OpenVINO、ROCm 及移动端构建，但没有提供端到端延迟、吞吐量或提速幅度数据。
 
 github · github-actions\[bot\] · 12月30日 20:01
 
-**「此前的阻塞路径」** 此前每次 Speculative Decoding yield 都会唤醒 worker；yield 结束还需等待 worker 再次唤醒并报告空闲，使主线程在两次 decode 之间阻塞。b13842 调整的是这条并发调度路径，不涉及模型权重、量化格式或推理算子变更。
+**「改动背景」** 旧实现每次 yield 都会唤醒 worker，并在每次 yield 末尾等待它再次醒来并报告 idle，可能阻塞两次 decode 之间的主线程。本次修改仅涉及 server 调度与测试，不包含新模型权重或量化格式变更。
 
-**「对本地部署的影响」** 对使用本地 llama.cpp server 和 Speculative Decoding 的 16GB 单卡配置，这一改动可减少冗余线程唤醒及主线程等待，且不改变模型或显存需求；发布页同时提供 Linux、Windows x64 的 CUDA 12/13 构建。外部报告说明收益仍依环境而变，例如 M1 上 160M draft model 搭配 7B target model 的示例从约 12 提升至 16 tok/s，而 M2 Ultra 的讨论也强调内容类型差异；这些均不是 b13842 的基准，不能据此量化本次改动的收益。
+**「本地部署价值」** 对 16GB 单卡本地 llama-server 用户，这是运行时调度优化而非模型更新：它能减少 speculative decoding yield 之间的无效唤醒和主线程等待，但不会改变模型能否装入显存，实际端到端收益仍取决于模型、请求形态和并发负载。Linux 发布物提供 x64 CUDA 12.8/13.5、Vulkan 与 CPU 包，适合常见 NVIDIA 单卡部署；由于官方没有基准数据，应按本机 CUDA 驱动选择构建并自行压测。
 
 <details><summary>参考链接</summary>
 <ul>
-<li><a href="https://github.com/ggml-org/llama.cpp/issues/3649">Speculative Decoding is slower than expected on A100 · Issue #3649...</a></li>
-<li><a href="https://github.com/ggml-org/llama.cpp/discussions/23053">Per-request speculative decoding toggle: could increase...</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp/releases">Releases · ggml-org/ llama . cpp · GitHub</a></li>
 
 </ul>
 </details>
 
-**标签**: `#llama.cpp`, `#speculative decoding`, `#local LLM serving`, `#server performance`
+**标签**: `#llama.cpp`, `#speculative decoding`, `#local LLM`, `#server optimization`
 
 ---
 
 <a id="item-jerry-ai-4"></a>
-### [llama.cpp b13836：CUDA 融合测试与 CI 加固](https://github.com/ggml-org/llama.cpp/releases/tag/b13836) ⭐️ 6.0/10
+### [llama.cpp b13815：Intel Xe2 Mesa 的 K-quant Vulkan 双行处理](https://github.com/ggml-org/llama.cpp/releases/tag/b13815) ⭐️ 6.0/10
 
-llama.cpp b13836 已发布，主要改动是为 CUDA kernel fusion 增加 test-fusion 调试 API，并在创建 context 前设置 fusion state，修复状态沿用导致分配依赖及 graph\_optimize 的 convert scratch 缓冲区尺寸错误、进而在 GGML\_SCHED\_NO\_REALLOC 构建中触发解码重分配中止的问题。MMVQ group label 现包含 group size，标签字符串也只在启用 fusion stats 时构建；CI 同时加入 T4 runner 基线及 CUDA fusion counts 校验。该版本属于开发者与 CI 导向的代码发布，没有新模型、权重、量化档位、性能基准或终端用户部署结果。
-
-github · github-actions\[bot\] · 12月30日 16:02
-
-**「背景」** CUDA 图融合会改变分配依赖和 graph\_optimize 所需的 convert scratch 大小，因此 test-fusion 必须在创建 context 前应用本轮 fusion state。
-
-**「实际影响」** 对 16GB 单卡本地推理用户，普通运行收益有限，主要价值是提升 CUDA 融合回归测试和 no-realloc 构建的稳定性。发布页提供 Linux 与 Windows 的 CUDA 12/13 x64 构建，但本次没有显存占用、吞吐量或模型兼容性数据，不能据此推断消费级 GPU 性能提升。
-
-**标签**: `#llama.cpp`, `#CUDA`, `#kernel fusion`, `#CI testing`, `#local inference`
-
----
-
-<a id="item-jerry-ai-5"></a>
-### [llama.cpp b13815 为 Intel Xe2 Vulkan K-quant MMVQ 启用双行路径](https://github.com/ggml-org/llama.cpp/releases/tag/b13815) ⭐️ 6.0/10
-
-llama.cpp b13815 已发布，核心代码变更是在 Intel Xe2 + Mesa 的 Vulkan 后端中，让多列 K-quant MMVQ 采用 2-row 执行路径；Q6\_K 则仅从 4 列开始启用该路径。本次未发布新模型或权重，发布页主要提供 CPU、Vulkan、CUDA、ROCm、OpenVINO、SYCL、OpenCL 等后端的构建产物。发布说明没有提供吞吐、延迟或显存基准，因此目前只能确认代码路径已落地，无法量化实际收益。
+llama.cpp b13815 已发布一项面向 Intel Xe2 Mesa 的 Vulkan 后端改动：多列 K-quant MMVQ 改用双行处理，其中 Q6\_K 路径仅在列数不少于 4 时启用。该版本提供 Linux 与 Windows x64 的 Vulkan 预编译包，也包含 CUDA 12/13、CPU、OpenVINO、SYCL 和 ROCm 10.0 等构建。发布条目未提供速度、显存或 16GB GPU 基准，因此可确认的是代码和二进制包已发布，尚不能宣称具体加速幅度。
 
 github · github-actions\[bot\] · 12月30日 10:31
 
-**「背景」** 改动位于 llama.cpp 的 Vulkan 后端，针对 K-quant MMVQ 矩阵向量计算路径，并将适用范围限定为 Intel Xe2 显卡与 Mesa 驱动组合。它属于后端执行路径调整，不涉及新增量化格式或模型能力。
+**「背景」** 目标环境是使用 Mesa 的 Intel Xe2 Mesa 设备，并让 llama.cpp 走 Vulkan 后端的多列 K-quant MMVQ 路径。本次调整属于量化计算内核，不是新模型、量化格式或模型权重发布。
 
-**「实际影响」** 对 Intel Xe2 + Mesa 用户，这一改动可能影响多列 K-quant、尤其是 Q6\_K 的 MMVQ 吞吐，但 b13815 未提供固定加速幅度，发布说明也未给出显存占用变化。它不是面向所有 Intel GPU 的通用加速开关；16GB 显存机器是否获益仍需结合模型、量化格式和 Vulkan 驱动环境实测。
+**「实际影响」** 对于 Intel Xe2 Mesa、Vulkan 与 K-quant 组合的本地量化推理用户，这项改动可能改善特定多列 MMVQ 路径的执行效率；但它不改变模型权重、KV cache 或显存需求，发布也未给出 tokens/s、延迟及 16GB GPU 成绩，不能据此推断 CUDA/ROCm 独显会加速或能装入更大的模型。现有 Vulkan 讨论仅征集带 git hash 和 Vulkan info 的 llama-bench 结果；另一篇博客所称 Intel Arc“最高 2×”针对 SYCL 下的 MXFP4 MoE 另一补丁（PR \#29809），不能当作 b13815 的性能结论。
 
 <details><summary>参考链接</summary>
 <ul>
-<li><a href="https://www.remio.ai/articles/llama-cpp-b13815-tunes-vulkan-for-intel-xe2">llama.cpp b13815 Tunes Vulkan for Intel Xe2 | remio</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp/discussions/10879">Performance of llama . cpp with Vulkan · ggml-org llama . cpp ...</a></li>
+<li><a href="https://runaihome.com/blog/intel-arc-llama-cpp-2x-speed-optimization-2026/">Intel Arc Just Got Up to 2x Faster in llama . cpp — If You Run the Right...</a></li>
 
 </ul>
 </details>
 
-**标签**: `#llama.cpp`, `#Vulkan`, `#Intel Xe2`, `#K-quant`
+**标签**: `#llama.cpp`, `#local-llm`, `#quantization`, `#Vulkan`, `#Intel-Xe2`
 
 ---
 
 ## 理财与财经
 
 <a id="item-finance-news-1"></a>
-### [美联储纪要指向进一步加息](https://www.cnbc.com/2026/12/30/fed-officials-see-more-rate-hikes-ahead-with-some-open-to-bigger-moves-minutes-show.html) ⭐️ 9.0/10
+### [12 月官方制造业 PMI 微升至 49.5](https://news.rthk.hk/rthk/ch/component/k2/1883486-20261231.htm) ⭐️ 8.0/10
 
-美联储 12 月会议纪要显示，几乎所有与会者认为基准预测下可能需要继续加息；联邦基金利率目标区间已在会上被一致上调 25 个基点至 4%-4.25%。少数官员认为，若通胀未能明显向 2%目标靠拢，50 个基点的加息幅度也可能合适，而 12 月点阵图指向 2027 年至少再加息两次。
+国家统计局与物流和采购联合会公布，2026 年 12 月内地官方制造业采购经理指数（PMI）为 49.5，较 11 月上升 0.1 点并创近 3 个月新高，但仍低于 50 的扩张门槛；生产指数升至 51.2，新订单指数降至 49.3。
 
-rss · CNBC Finance · 12月30日 19:43
+rss · RTHK 财经 · 12月31日 01:56
 
-**「背景」** 美国通胀已连续近六年高于美联储的 2%目标，多数官员称通胀范围广泛、降通胀进展停滞，并认为金融条件虽较 10 月会议时收紧，却仍未抑制总需求。
-
-**标签**: `#Federal Reserve`, `#Interest Rates`, `#Inflation`, `#Monetary Policy`, `#Asset Allocation`
-
----
-
-<a id="item-finance-news-2"></a>
-### [预测市场对美联储 2027 年加息路径分歧明显](https://www.cnbc.com/2026/12/30/prediction-market-traders-are-split-on-rate-outlook-for-2027.html) ⭐️ 7.0/10
-
-预测市场交易员对美联储 2027 年利率路径看法不一：Kalshi 对全年累计加息 50 个基点的概率略低于三分之一，而美联储 FOMC 成员的中位预测是年内再加息两次、每次 25 个基点（0.25 个百分点）。
-
-rss · CNBC Finance · 12月30日 19:47
-
-**「背景」** 美联储在 2026 年 9 月和 12 月累计加息 50 个基点，将联邦基金利率目标区间推至 4%–4.25%；11 月个人消费支出价格指数（PCE）同比上涨 3.8%，仍高于 2%的目标。12 月 FOMC 会议纪要称几乎所有与会者认为基线情景下继续加息可能合适；CNBC 同时披露其与 Kalshi 存在客户获取和少数股权投资关系。
+**「背景」** 官方制造业 PMI 以 50 为扩张与收缩分界，2026 年 11 月为 49.4，而 2025 年 12 月为 50.1，显示本次虽环比回升，景气水平仍未回到扩张区间。
 
 <details><summary>参考链接</summary>
 <ul>
-<li><a href="https://www.federalreserve.gov/monetarypolicy/files/fomcminutes20261209.pdf">Minutes of the Federal Open Market Committee, December 8-9, 2026</a></li>
+<li><a href="https://www.stats.gov.cn/sj/zxfb/202512/t20251231_1962218.html">2025 年 12 月 中 国 采 购 经 理 指 数 运 行 情 况 - 国 家 统 计 局</a></li>
+<li><a href="https://www.news.cn/fortune/20261130/f80eb68d23444497ba9dc3eb2fd186ed/c.html">2026 年 11 月 中 国 采 购 经 理 指 数 运 行 情 况 -新华网</a></li>
 
 </ul>
 </details>
 
-**标签**: `#Federal Reserve policy`, `#interest-rate outlook`, `#inflation`, `#prediction markets`, `#2027 rate hikes`
+**标签**: `#中国制造业PMI`, `#官方宏观数据`, `#非制造业景气`, `#企业规模分化`
+
+---
+
+<a id="item-finance-news-2"></a>
+### [人民银行开展 9935 亿元隔夜逆回购，单日净投放 7820 亿元](https://news.rthk.hk/rthk/ch/component/k2/1883484-20261231.htm) ⭐️ 8.0/10
+
+人民银行 12 月 31 日开展 9935 亿元人民币隔夜逆回购，操作利率维持 1.25%，单日规模创 12 月 1 日以来最大；扣除到期量后，当日净投放 7820 亿元。
+
+rss · RTHK 财经 · 12月31日 01:52
+
+**「背景」** 人民银行于 11 月 2 日宣布将主要政策利率从 7 天期逆回购利率切换至隔夜逆回购利率，本次 1.25%的隔夜逆回购操作处于这一新框架下。
+
+**「影响」** 这次净投放直接增加年末银行间市场的短期资金供给，影响资金面和短期利率预期，但不代表市场利率必然下行。
+
+<details><summary>参考链接</summary>
+<ul>
+<li><a href="https://www.xinhuanet.com/fortune/20261102/3ce2357fbd0d4dcc981825f3b993f8f2/c.html">财经深一度丨主要政策利率“换锚”，隔夜逆回购利率缘何担重任</a></li>
+<li><a href="https://news.qq.com/rain/a/20261231A06BCN00">央行开展9935亿元隔夜逆回购操作 利率1.25% 净投放7820亿元</a></li>
+<li><a href="https://fe.10jqka.com.cn/20261231/c683458879.shtml">12月31日人民银行开展9935亿元隔夜逆回购操作</a></li>
+
+</ul>
+</details>
+
+**标签**: `#中国人民银行`, `#公开市场操作`, `#逆回购`, `#流动性投放`
 
 ---
 
 <a id="item-finance-news-3"></a>
-### [2027 年价值股相对成长股的轮动仍待确认](https://www.cnbc.com/2026/12/30/the-market-is-shifting-away-from-growth-stocks-heres-what-to-watch-in-2027.html) ⭐️ 7.0/10
+### [美联储会议纪要：几乎所有官员支持加息，通胀上行风险仍高](https://news.rthk.hk/rthk/ch/component/k2/1883459-20261231.htm) ⭐️ 8.0/10
 
-CNBC Pro 撰稿人 Todd Gordon 表示，价值股在 2026 年第四季度一度领先成长股，但 Vanguard Morningstar 价值 ETF 与成长 ETF 之比已回落至 2024 年春季以来的下降趋势线，尚不能确认轮动会延续至 2027 年。他指出，10 年期美国国债收益率约 5%、通胀保值债实际收益率接近 2.9%，可能使投资者更不愿为遥远未来增长支付高价。
+美联储 12 月政策会议纪要显示，几乎所有与会者都支持加息，认为通胀风险仍高且偏向上行；上次会议已一致投票加息 25 个基点，将联邦基金利率目标区间上调至 4.00%—4.25%。市场据此预计美联储 1 月再加息，并可能在 3 月或 4 月再次加息，但后两次加息时间属于市场预测。
 
-rss · CNBC Investing · 12月30日 18:00
+rss · RTHK 财经 · 12月30日 21:28
 
-**「背景」** 自 10 月 9 日以来，标普 500 的 11 个行业中有 10 个跑赢指数，科技行业是唯一例外；但指数同期下跌约 5%，部分行业只是跌幅较小，而科技股自 12 月中旬起又领涨反弹。
+**「背景」** 纪要称，多数与会者认为通胀回到 2%目标的进展已经停滞，价格压力近期还扩散到更多领域；官员同时将劳动力市场描述为稳定且接近充分就业，少数人警告过度加息可能令就业市场转弱。
 
-**标签**: `#asset allocation`, `#value vs. growth rotation`, `#US equity sectors`, `#Treasury yields`, `#portfolio concentration`
+**标签**: `#联储局政策`, `#加息路径`, `#通胀风险`, `#人民币与港股传导`
 
 ---
 
 ## 生活健康
 
 <a id="item-health-life-1"></a>
-### [结肠镜质量与结直肠癌风险：十年回顾性队列结果](https://medicalxpress.com/news/2026-12-patients-high-endoscopists-colorectal-cancer.html) ⭐️ 6.0/10
+### [国家卫健委：常住人口 6 万人以上的县均能提供血透服务](https://www.chinanews.com.cn/jk/2026/12-30/10757363.shtml) ⭐️ 7.0/10
 
-一项约十年随访的回顾性队列研究发现，接受由较高腺瘤检出率（ADR）内镜医师实施结肠镜的患者，后续结直肠癌发生风险显著较低。原报道未提供风险比、置信区间等效应量，无法量化具体降幅；这是观察性关联，不能单独证明选择高 ADR 医师会直接减少癌症。
+国家卫生健康委在 12 月 30 日新闻发布会上介绍 2026 年为民服务实事进展时表示，全国范围内常住人口 6 万人以上的县均已能提供血液透析服务，县域血透服务的可及性进一步提高。现有报道正文只呈现记者关于偏远地区人员、设备和交通短板的提问，尚未列出具体保障措施、服务质量、费用及就医路径，因此不能据此判断各地服务水平和保障程度是否完全一致。
 
-rss · Medical Xpress · 12月30日 13:20
+rss · 中新网健康 · 12月30日 09:07
 
-**「背景与局限」** 腺瘤检出率用于反映结肠镜发现癌前腺瘤的质量，减少漏诊理论上可能降低后续结直肠癌风险。检索到的补充报道显示，该队列纳入 137,289 名患者，并以 ADR 至少 25%作为较高检测水平；报道还指出研究仅覆盖一个医疗系统中的平均风险患者，因此结果仍不能证明因果。
+**「发布会披露年度服务进展」** 此次发布会的主题是介绍“2026 年为民服务实事进展成效”，血液透析服务覆盖是记者关注的问题之一。偏远县域在人员、设备和交通条件方面存在困难，是推进血透服务下沉时需要解决的实际问题；具体落实情况仍应以完整发布会信息为准。
 
-**「行动建议」** 准备接受结肠镜筛查或复查时，可向医生或医疗机构了解 ADR 等质量指标，并在有条件时优先选择质量控制较好的服务；无论检查者表现如何，都应按当地指南完成应有的筛查和随访。高 ADR 与较低结直肠癌风险相关，但现有观察性证据不能保证个人一定获益，也不应成为延迟筛查的理由。
+**「有需要的家庭可核实当地服务」** 需要血液透析的患者及家属可向当地县级医院或卫生健康部门核实是否具备血透服务，并通过转诊或定点就医渠道了解办理流程。若当地交通、人员和设备条件有限，也可一并咨询基层医院提供的转诊协助以及费用、报销政策。
 
 <details><summary>参考链接</summary>
 <ul>
-<li><a href="https://www.eurekalert.org/news-releases/1157069">Patients of high-performing endoscopists have lower ...</a></li>
-<li><a href="https://imedic.health/en/health/news/colonoscopy-detection-rate-colorectal-cancer-risk">Colonoscopy quality linked to later colorectal cancer | iMedic</a></li>
-<li><a href="https://thegoodnewsbrief.com/stories/higher-endoscopist-adenoma-detection-linked-to-lower-cancer-incidence-1bv45v4">Higher endoscopist adenoma detection linked to lower cancer ...</a></li>
-<li><a href="https://www.researchgate.net/publication/361162008_Adenoma_Detection_Rate_and_Colorectal_Cancer_Prevention_by_Colonoscopy">Adenoma Detection Rate and Colorectal Cancer Prevention by...</a></li>
-<li><a href="https://www.academia.edu/34551277/Adenoma_Detection_Rate_and_Risk_of_Colorectal_Cancer_and_Death">Adenoma Detection Rate and Risk of Colorectal Cancer and Death</a></li>
-<li><a href="https://www.drozdogan.com/en/how-much-does-the-doctor-performing-colonoscopy-influence-colorectal-cancer-prevention/">Colonoscopy Quality and the Adenoma Detection Rate</a></li>
+<li><a href="https://www.nhc.gov.cn/xcs/c100122/202612/de8d0ad482e0430189fed33343fa486d.shtml">国家卫生健康委员会2026年12月30日新闻发布会文字实录</a></li>
 
 </ul>
 </details>
 
-**标签**: `#colorectal cancer screening`, `#colonoscopy quality`, `#adenoma detection rate`, `#observational study`
+**标签**: `#国家卫健委`, `#血液透析`, `#县域医疗`, `#医疗服务可及性`
 
 ---
 
 <a id="item-health-life-2"></a>
-### [高强度间歇训练或可改善年轻人情绪与抑郁症状](https://medicalxpress.com/news/2026-12-high-intensity-young-adults-mood.html) ⭐️ 5.0/10
+### [全国超 620 万名适龄女孩已接种 HPV 疫苗](https://www.chinanews.com.cn/jk/2026/12-30/10757361.shtml) ⭐️ 7.0/10
 
-这则简短新闻以因果性措辞称，高强度间歇训练（HIIT）可改善年轻人的情绪，并减少愤怒、敌意、焦虑、悲伤及抑郁症状。但报道未说明研究设计、样本量、效应量、随访时间或训练方案，因此无法评估证据质量，也不能仅凭该简讯确认改善的实际幅度与因果效应。
+国家卫生健康委在 2026 年为民服务实事进展成效新闻发布会上表示，全国已有 620 多万名适龄女孩接种 HPV 疫苗，接种率超过 70%。通报未说明具体适龄范围、疫苗种类、接种剂次及后续安排，因此不能据此判断完成全程接种的比例。
 
-rss · Medical Xpress · 12月30日 19:20
+rss · 中新网健康 · 12月30日 08:53
 
-**「研究背景与局限」** 检索到的相关 BEER-HIIT 背景研究是一项为期 10 周、每周训练 2 天的受控人体试验：71 名 18 至 40 岁的健康年轻人被分至 5 组，包括 1 个不训练组和 4 个 HIIT 组，并以心率变异性作为生理观察指标。所给摘要未交代随机化方式、情绪量表结果、效应量或长期随访，因此只能说明研究框架，不能验证新闻所列各项心理结局的幅度和持续时间。
+**「国家免疫规划稳步推进」** 这是我国推进国家免疫规划中 HPV 疫苗接种的进展：7 部门已将 HPV 疫苗纳入国家免疫规划，适龄女孩可免费接种，但推广仍需过程。官方此前曾通报超过 520 万名适龄女孩完成首剂接种；本次“620 多万名已接种”未明确是否完成全程，也未交代适龄范围和疫苗种类。
 
-**「实际启示」** 对有规律运动习惯且身体条件允许的成年人，可把 HIIT 视为一种可能有利于情绪和抑郁症状的运动方式；由于报道没有公开具体强度、频率和效果大小，应按自身体能循序渐进，不必追求一开始就用最大强度。若抑郁症状持续、明显或影响生活，不要用运动或饮酒替代专业评估；报道本身也提醒，饮酒可能带来其他健康危害。
+**「按当地安排咨询接种」** 符合当地接种条件的女孩，可向当地疾控部门或正规接种门诊查询免费接种时间、适用年龄和所需剂次；错过集中接种安排时，也应主动咨询能否补种。现有资料显示，纳入国家免疫规划的国产二价疫苗针对 HPV 16、18 型，其安全性和有效性已在十余个国家的儿童免疫规划中应用；具体疫苗选择及既往剂次应结合个人情况由接种医生判断，避免购买来源不明产品。
 
 <details><summary>参考链接</summary>
 <ul>
-<li><a href="https://www.frontiersin.org/journals/cardiovascular-medicine/articles/10.3389/fcvm.2026.1920023/full">Frontiers | Moderate alcohol intake and heart rate variability...</a></li>
+<li><a href="https://m.nbd.com.cn/articles/2025-12-05/4169544.html">国 产九价 HPV ...</a></li>
+<li><a href="https://cj.sina.com.cn/articles/view/5182171545/134e1a99902002j8qs">直通部 委 ｜ 超 520 万 适 龄 女 孩 完成 HPV ...</a></li>
+<li><a href="https://www.hzzx.gov.cn/cshz/content/2024-05/23/content_8733421_2.htm">HPV 疫 苗 十问十答 今年起浙江省将为所有 适 龄 女 性免费 接 种 二价 HPV ...</a></li>
+<li><a href="https://m.163.com/dy/article/L7K8P3H70519DDQ2.html">免费 的 HPV 疫 苗 ，百人报名仅20人 接 种 |流感 疫 苗 |疾控_手机网易网</a></li>
 
 </ul>
 </details>
 
-**标签**: `#high-intensity interval training`, `#mental health`, `#depression symptoms`, `#young adults`, `#alcohol caution`
+**标签**: `#国家卫健委`, `#HPV疫苗`, `#宫颈癌预防`, `#疫苗接种率`, `#中国公共卫生`
+
+---
+
+<a id="item-health-life-3"></a>
+### [没睡够可能影响胰岛素敏感性：4 个方法减轻代谢负担](https://heho.com.tw/archives/391010) ⭐️ 7.0/10
+
+一项 2022 年发表于《Sleep Medicine Reviews》的系统综述与荟萃分析纳入 21 项睡眠限制研究，结果提示睡眠限制会降低胰岛素敏感性；报道未提供合并效应量，因此下降幅度和个体差异仍无法从本文判断。文章同时强调，偶尔少睡并不等于必然患糖尿病，但长期睡眠不足和作息紊乱可能累积代谢负担，空腹血糖正常也不能单独排除胰岛素抵抗。
+
+rss · Heho健康 · 12月30日 07:51
+
+**「睡眠与血糖调节的关系」** 胰岛素既帮助肌肉摄取葡萄糖，也促使肝脏减少释放葡萄糖；当胰岛素敏感性下降时，身体可能需要增加胰岛素分泌来维持血糖稳定。睡眠时长不足、睡眠质量下降和昼夜错位均可能损害胰岛素敏感性相关指标；HOMA-IR 需由空腹血糖和胰岛素计算，常见参考值并非人人通用，解读时应结合年龄、性别及整体代谢风险。
+
+**「没睡够后这样减轻负担」** 前一晚没睡够时，可把第一餐按“211 餐盘”搭配：1/2 蔬菜、1/4 优质蛋白、1/4 全谷杂粮，少吃精制淀粉和添加糖；起床后尽快接触自然光，夜间调暗灯光并减少睡前用手机，餐后散步 10—15 分钟，困倦时只在午后较早时段小睡约 20 分钟，避免日夜颠倒，并尽量恢复每晚至少 7 小时睡眠。若经常熬夜，同时出现腰围增加、血糖或甘油三酯偏高、脂肪肝等情况，应就医评估睡眠、饮食、体成分及代谢指标。
+
+<details><summary>参考链接</summary>
+<ul>
+<li><a href="https://www.sciencedirect.com/science/article/pii/S1087079222000077">Effects of sleep manipulation on markers of insulin ...</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/35189549/">Effects of sleep manipulation on markers of insulin ... - PubMed</a></li>
+<li><a href="https://www.mdcalc.com/calc/3120/homa-ir-homeostatic-model-assessment-insulin-resistance">HOMA - IR (Homeostatic Model Assessment for Insulin Resistance )...</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4016563/">Insulin resistance (HOMA-IR) cut-off values and the metabolic ...</a></li>
+
+</ul>
+</details>
+
+**标签**: `#睡眠不足`, `#胰岛素敏感性`, `#血糖管理`, `#211餐盘`, `#昼夜节律`
 
 ---
 {% endraw %}
